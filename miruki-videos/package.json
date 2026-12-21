@@ -1,0 +1,22 @@
+{
+  "name": "miruki-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion-Videos für Miruki",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render MirukiIntro out/miruki-intro.mp4",
+    "render:all": "remotion render MirukiIntro out/miruki-intro.mp4 && remotion render MirukiSquare out/miruki-square.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
