@@ -39,7 +39,7 @@ const rand = (i: number) => {
 	return s - Math.floor(s);
 };
 
-const Star: React.FC<{x: number; y: number; size: number; color: string; opacity: number; rot: number}> = ({
+export const Star: React.FC<{x: number; y: number; size: number; color: string; opacity: number; rot: number}> = ({
 	x,
 	y,
 	size,
