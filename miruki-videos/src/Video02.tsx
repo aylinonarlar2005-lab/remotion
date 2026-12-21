@@ -3,7 +3,7 @@ import {AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentF
 import {Star} from './StyleLoop';
 
 // Miruki Video 02 "Mika's Glow-Up" – siehe Skript in /mnt/project-files/miruki/video-02/skript.md
-// Bilder: public/video-02/s1.png … s4.png (9:16). Musik: public/miruki-y2k-loop.wav (eigene Komposition, 96 BPM).
+// Bilder: public/video-02/s1.jpg … s4.jpg (9:16). Musik: public/miruki-y2k-loop.wav (eigene Komposition, 96 BPM).
 export const V2_DURATION = 300;
 const FPS = 30;
 const BEAT = (60 / 96) * FPS; // 18,75 Frames
@@ -11,10 +11,10 @@ const FLASHES = [150, 300, 0];
 
 type Scene = {src: string; from: number; to: number; zoomFrom: number; zoomTo: number; originX: number; originY: number; spin: boolean};
 const SCENES: Scene[] = [
-	{src: 'video-02/s1.png', from: 0, to: 75, zoomFrom: 1.15, zoomTo: 1.25, originX: 0.45, originY: 0.4, spin: false},
-	{src: 'video-02/s2.png', from: 75, to: 113, zoomFrom: 1.05, zoomTo: 1.3, originX: 0.5, originY: 0.55, spin: false},
-	{src: 'video-02/s3.png', from: 113, to: 150, zoomFrom: 1.1, zoomTo: 1.6, originX: 0.5, originY: 0.45, spin: true},
-	{src: 'video-02/s4.png', from: 150, to: 300, zoomFrom: 1.08, zoomTo: 1.22, originX: 0.45, originY: 0.35, spin: false},
+	{src: 'video-02/s1.jpg', from: 0, to: 75, zoomFrom: 1.05, zoomTo: 1.18, originX: 0.45, originY: 0.35, spin: false},
+	{src: 'video-02/s2.jpg', from: 75, to: 113, zoomFrom: 1.05, zoomTo: 1.3, originX: 0.4, originY: 0.25, spin: false},
+	{src: 'video-02/s3.jpg', from: 113, to: 150, zoomFrom: 1.15, zoomTo: 1.6, originX: 0.5, originY: 0.35, spin: true},
+	{src: 'video-02/s4.jpg', from: 150, to: 300, zoomFrom: 1.04, zoomTo: 1.16, originX: 0.55, originY: 0.25, spin: false},
 ];
 
 const TAU = Math.PI * 2;
@@ -42,7 +42,7 @@ export const Video02: React.FC = () => {
 	const scenes = SCENES.map((s, i) => {
 		const p = (frame - s.from) / (s.to - s.from);
 		const z = s.zoomFrom + (s.zoomTo - s.zoomFrom) * p + pulse + build * build * 0.25 + release * release * 0.15;
-		const rot = s.spin ? p * p * 25 : (build - release) * 3;
+		const rot = s.spin ? p * p * 12 : (build - release) * 3;
 		return (
 			<Sequence key={i} from={s.from} durationInFrames={s.to - s.from} name={`Szene ${i + 1}`}>
 				<AbsoluteFill>
