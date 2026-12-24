@@ -1,4 +1,4 @@
-import {mika, mikaAll, lerpPose, Outfit, Pose, pupil} from './body';
+import {mika, mikaAll, lerpPose, onHead, Outfit, Pose, pupil} from './body';
 import {C, Face, Sway} from './head';
 import {circ, clamp, g, heart, lerp, line, P, path, rand, smooth, sp, star, star5, V} from './svg';
 
@@ -180,7 +180,11 @@ export const sceneLooks = (f0: number) => {
 	const bounce = Math.sin(clamp((f % 15) / 15) * Math.PI);
 	pose.hipY += -10 * bounce + 14 * hit(f, 3);
 	pose.chestY += -14 * bounce + 18 * hit(f, 3);
-	pose.headTilt += Math.sin((f / 15) * Math.PI) * 2;
+	const groove = Math.sin((f / 15) * TAU) * (f > 20 || f < 13 ? 1 : 0.4);
+	pose.hipX += groove * 20;
+	pose.hipTilt -= groove * 2.6;
+	pose.chestTilt += groove * 2;
+	pose.headTilt += Math.sin((f / 15) * Math.PI) * 4;
 	const mixF = smooth((f - 14) / 5);
 	const fc = F({
 		turn: lerp(L.fa.turn!, L.fb.turn!, mixF), smile: lerp(L.fa.smile!, L.fb.smile!, mixF), eyeR: lerp(1, L.fb.eyeR ?? 1, smooth((f - 16) / 4)), eyeL: f > 8 && f < 12 ? 0.15 : 1,
@@ -199,7 +203,7 @@ export const sceneLooks = (f0: number) => {
 	s = `<g transform="translate(540 900) scale(${zoom}) translate(-540 -900)">${s}</g>`;
 	const wb = f0 > 24 ? f0 - 27 - 30 * Math.floor((f0 - 24) / 30) : 99;
 	s += burst(540, 900, (f + 3) / 20, 34, i * 40 + 3) + (wb < 4 && f0 < 87 ? burst(540, 900, (wb + 3) / 20, 34, (i + 1) * 40 + 3) : '');
-	return RIM + s + twinkles(f0, 8, 12, [80, 150, 920, 1200]) + flash(f < 4 ? 1 - f / 4 : 0) + wipe((f0 - 82) / 8, '#ff4fa6');
+	return RIM + s + twinkles(f0, 8, 12, [80, 150, 920, 1200]) + flash(f < 4 ? 0.85 - f / 4.5 : 0) + wipe((f0 - 82) / 8, '#ff4fa6');
 };
 const wipe = (k: number, col: string) => (k <= 0 ? '' : circ(540, 1000, 1200 * smooth(k), col) + circ(540, 1000, 1200 * smooth(k * 1.25 - 0.3), '#ffd3e6'));
 
@@ -218,7 +222,7 @@ export const scenePropBack = (f: number) => {
 export const scenePropFront = (f: number) => {
 	let s = burst(540, 760, (f - 15) / 24, 40, 8, 1000, ['#fff', '#ffe08a', '#ff4fa6', '#fff']) + twinkles(f, 14, 50, [160, 420, 760, 900], '#fff', 70);
 	const q = (f - 18) / 14;
-	if (q > 0 && q < 1) s += star(262, 640, 170 * Math.sin(q * Math.PI)) + star(720, 660, 120 * Math.sin(clamp(q * 1.2 - 0.2) * Math.PI));
+	if (q > 0 && q < 1) s += star(165, 985, 130 * Math.sin(q * Math.PI)) + star(720, 660, 120 * Math.sin(clamp(q * 1.2 - 0.2) * Math.PI));
 	for (let i = 0; i < 6; i++) {
 		const h = clamp((f - 16 - i * 2) / 26);
 		if (h > 0 && h < 1) s += g(`translate(${200 + rand(i + 3) * 680} ${900 - out(h) * (420 + rand(i) * 330)}) rotate(${(rand(i + 8) - 0.5) * 50}) scale(${(0.5 + rand(i) * 0.5) * Math.sin(Math.min(1, h * 3) * 1.57) * (h > 0.8 ? (1 - h) * 5 : 1)})`, path(heart, i % 2 ? '#ff4fa6' : '#fff', 'stroke="#5c0b36" stroke-width="8"') + path(sp([[-46, -30], [-30, -44], [-20, -38], [-36, -22], [-44, -4]]), '#fff'));
@@ -255,8 +259,11 @@ const djPose = (f: number) => {
 		chestX: Math.sin(w) * 20 * settle, chestY: b * 20, chestTilt: Math.sin(w) * 3.4 * settle,
 		headX: Math.sin(w - 0.4) * 9 * settle, headY: b * 14, headTilt: (Math.sin(w - 0.5) * 7 + 2) * settle - 3 * (1 - settle),
 		armL: {hand: [-322 + scr * 36, 458 + Math.abs(scr) * 6], bend: 1, rot: -12 - scr * 14, pose: 'spread', front: true},
-		armR: {hand: [lerp(338, 392, up), lerp(-196, -500 + pump, up)], bend: 1, rot: lerp(160, 184 + Math.sin(w) * 10, up), pose: up > 0.5 ? 'peace' : 'curl', front: true},
+		armR: {hand: [392, -500 + pump], bend: 1, rot: lerp(160, 184 + Math.sin(w) * 10, up), pose: up > 0.5 ? 'peace' : 'curl', front: true},
 	});
+	// Hand liegt an der Ohrmuschel und folgt dem Kopf
+	const ear = onHead(pose, 346, -196);
+	pose.armR.hand = [lerp(ear[0], pose.armR.hand[0], up), lerp(ear[1], pose.armR.hand[1], up)];
 	const bl = f > 25 && f < 30 ? 0.05 : 1;
 	const wink = f > 50 && f < 62 ? clamp(Math.abs(f - 56) / 3 - 1) : 1;
 	const fc = F({eyeL: Math.min(bl, wink), eyeR: bl, lookX: lerp(-0.35, 0, smooth((f - 30) / 8)), turn: Math.sin(w - 0.5) * 0.35 * settle, smile: lerp(0.35, 1, smooth((f - 38) / 8)) * lerp(0.3, 1, settle), ball: smooth((f - 84) / 5)});
@@ -335,6 +342,6 @@ export const sceneDjFront = (f: number) => {
 	}
 	return s;
 };
-export const djFlash = (f: number) => flash(1 - f / 6);
+export const djFlash = (f: number) => flash(0.9 - f / 6);
 export type {P as Pt};
 export {C};

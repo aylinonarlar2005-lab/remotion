@@ -136,8 +136,8 @@ export const mika = (o: MikaOpts) => {
 
 	// ---- Torso ----
 	const torsoPts: P[] = [
-		[-56, -190], [-58, -40], [-96, 8], [-176, 32], [-222, 80], [-196, 170], [-178, 270], [-160, 370], [-128, 470], [-118, 550], [-146, 650], [-190, 760], [-212, 880], [-200, 980],
-		[0, 1035], [200, 980], [212, 880], [190, 760], [146, 650], [118, 550], [128, 470], [160, 370], [178, 270], [196, 170], [222, 80], [176, 32], [96, 8], [58, -40], [56, -190],
+		[-44, -166], [-56, -40], [-96, 8], [-176, 32], [-222, 80], [-196, 170], [-178, 270], [-160, 370], [-128, 470], [-118, 550], [-146, 650], [-190, 760], [-212, 880], [-200, 980],
+		[0, 1035], [200, 980], [212, 880], [190, 760], [146, 650], [118, 550], [128, 470], [160, 370], [178, 270], [196, 170], [222, 80], [176, 32], [96, 8], [56, -40], [44, -166],
 	];
 	const torsoD = sp(M(m, torsoPts));
 
@@ -200,7 +200,7 @@ export const mika = (o: MikaOpts) => {
 	const mp = (pts: P[], col: string, ex = '') => path(sp(M(m, pts)), col, ex);
 	const ml = (pts: P[], col: string, w: number, ex = '') => line(sp(M(m, pts), false), col, w, ex);
 	body += inT(
-		mp([[-70, -130, 1], [70, -130, 1], [66, -40], [50, 10], [10, 34], [-26, 10], [-54, -50]], C.skinS)
+		mp([[-70, -260, 1], [70, -260, 1], [66, -40], [50, 10], [10, 34], [-26, 10], [-54, -50]], C.skinS)
 		+ mp([[230, 60, 1], [176, 180], [140, 290], [120, 400], [84, 520], [88, 640], [130, 760], [150, 900], [240, 1000, 1], [280, 500, 1]], C.skinS)
 		+ mp([[-150, 62], [-90, 48], [-28, 60], [-88, 62]], C.skinL) + mp([[36, 64], [96, 48], [150, 62], [92, 66]], C.skinL)
 		+ mp([[-160, 90], [-120, 84], [-104, 130], [-130, 170], [-158, 140]], C.skinL)
@@ -348,11 +348,16 @@ export const mikaAll = (o: MikaOpts) => {
 	return q.back + q.foreL + q.foreR;
 };
 
+/** Punkt am Kopf (relativ zur Halsgrube) in Körperkoordinaten, damit Hände dem Kopf folgen */
+export const onHead = (p: Pose, x: number, y: number): V => {
+	const m = torsoMap(p)(0, 0);
+	const q = rot([x, y], [0, 0], p.headTilt);
+	return [m[0] + p.headX + q[0], m[1] + p.headY + q[1]];
+};
+
 /** Mittelpunkt der rechten Pupille in Körperkoordinaten, Ziel der Kamerafahrt */
 export const pupil = (p: Pose, f: Face): V => {
-	const m = torsoMap(p)(0, 0);
-	const q = rot([77 + f.turn * 20 + f.lookX * 17 * 1.12, -352 + (-6 + f.lookY * 9) * 1.12], [0, 0], p.headTilt);
-	return [m[0] + p.headX + q[0], m[1] + p.headY + q[1]];
+	return onHead(p, 77 + f.turn * 20 + f.lookX * 17 * 1.12, -352 + (-6 + f.lookY * 9) * 1.12);
 };
 
 export const lerpPose = (a: Pose, b: Pose, k: number): Pose => {
